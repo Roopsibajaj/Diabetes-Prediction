@@ -50,3 +50,17 @@ PROJECT_EXPLANATION.md
 AWS_DEPLOYMENT.md
 Dockerfile
 
+
+# ---------------------------------------------------------------
+# DHS Program Data — Condition 8: micro-level data must NOT be
+# re-distributed directly or via any tool/dashboard.
+# Keep ALL raw and processed NFHS-5 files strictly local.
+# ---------------------------------------------------------------
+dataset/IAIR7E.zip
+dataset/nfhs5_processed.csv
+dataset/*.zip
+dataset/*.csv
+
+# NHANES external validation data — local only, DUA compliance
+dataset/nhanes/
+dataset/nhanes_processed.csv

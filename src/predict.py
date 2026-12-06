@@ -1,8 +1,11 @@
 import sys
 import os
 from pyspark.sql import SparkSession
-from pyspark.sql.types import StructType, StructField, DoubleType, IntegerType
 from pyspark.ml import PipelineModel
+
+# Add project root to sys.path to allow src.* imports
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src.config import SCHEMA, IMPUTE_COLS
 
 def predict_single(input_data):
     """
@@ -39,30 +42,26 @@ def predict_single(input_data):
     # 3. Load model pipeline
     model = PipelineModel.load(model_path)
     
-    # 4. Construct Schema
-    schema = StructType([
-        StructField("Pregnancies", IntegerType(), True),
-        StructField("Glucose", DoubleType(), True),
-        StructField("BloodPressure", DoubleType(), True),
-        StructField("SkinThickness", DoubleType(), True),
-        StructField("Insulin", DoubleType(), True),
-        StructField("BMI", DoubleType(), True),
-        StructField("DiabetesPedigreeFunction", DoubleType(), True),
-        StructField("Age", IntegerType(), True)
-    ])
-    
     # Replace zeros with None for the columns that are imputed inside the pipeline
     # The pipeline's Imputer expects null values, not 0s!
-    impute_cols = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"]
     cleaned_data = {}
     for col, val in input_data.items():
-        if col in impute_cols and val == 0:
+        if col in IMPUTE_COLS and val == 0:
             cleaned_data[col] = None
         else:
             cleaned_data[col] = val
             
+    # Fill missing SCHEMA fields with None
+    full_data = {}
+    for field in SCHEMA.fields:
+        c_name = field.name
+        if c_name in cleaned_data:
+            full_data[c_name] = cleaned_data[c_name]
+        else:
+            full_data[c_name] = None
+            
     # 5. Create PySpark DataFrame
-    row_df = spark.createDataFrame([cleaned_data], schema=schema)
+    row_df = spark.createDataFrame([full_data], schema=SCHEMA)
     
     # 6. Apply pipeline transformation
     transformed_df = model.transform(row_df)

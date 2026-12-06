@@ -51,5 +51,5 @@ if [ $? -ne 0 ]; then
 fi
 
 # 5. Launch Streamlit Web App
-echo "💻 Launching the clinical diagnosis web portal..."
+echo "💻 Launching the diabetes risk predictor web portal..."
 python3 -m streamlit run app/main.py
